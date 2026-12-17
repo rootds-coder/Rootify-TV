@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Rootify Tv</title>
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="stylesheet" href="css/style.css">
+  <script>
+    if (navigator.userAgent && navigator.userAgent.indexOf("Tizen") !== -1) {
+      document.write('<script type="text/javascript" src="$WEBAPIS/webapis/webapis.js"><\/script>');
+    }
+  </script>
+</head>
+<body>
+  <!-- Rootify Tv Cinema Backdrop -->
+  <div class="bg-stage" aria-hidden="true">
+    <div class="bg-radial-primary"></div>
+    <div class="bg-radial-secondary"></div>
+    <div class="bg-vignette"></div>
+  </div>
+
+  <!-- Main 1920x1080 Overscan-Safe Shell -->
+  <div id="app-shell" class="app-shell">
+    <!-- Minimal Netflix-Style Top Navigation Bar -->
+    <header class="top-bar">
+      <div class="brand-cluster">
+        <div class="brand-ribbon" aria-hidden="true">
+          <img src="icon.png" alt="Rootify Tv" class="brand-logo-img">
+        </div>
+        <div class="brand-copy">
+          <div class="brand-title">ROOTIFY TV</div>
+          <div class="brand-subtitle">Dhruv &#10084;&#65039; &middot; github.com/rootds-coder</div>
+        </div>
+      </div>
+
+      <nav class="category-nav" aria-label="Categories" id="category-nav">
+        <button type="button" class="nav-pill focusable is-active" data-category="all">Home</button>
+        <button type="button" class="nav-pill focusable" data-category="iptv">Live IPTV</button>
+        <button type="button" class="nav-pill focusable" data-category="sources">TV &amp; Sources</button>
+        <button type="button" class="nav-pill focusable" data-category="pinned">Pinned</button>
+        <button type="button" class="nav-pill focusable" data-category="video">Cinema</button>
+        <button type="button" class="nav-pill focusable" data-category="music">Music</button>
+        <button type="button" class="nav-pill focusable" data-category="utility">Tools</button>
+      </nav>
+
+      <div class="clock-block" aria-live="off">
+        <div class="clock-time" id="header-clock">05:38 AM</div>
+        <div class="clock-date" id="header-date">Mon, Dec 14</div>
+      </div>
+    </header>
+
+    <!-- Main Content Stage -->
+    <main class="main-stage">
+      <!-- Clean Frameless Netflix Hero Billboard -->
+      <section class="hero-panel" id="hero-panel" aria-live="polite">
+        <div class="hero-kicker" id="hero-kicker">STREAMING APP</div>
+        <h1 class="hero-title" id="hero-title">Netflix</h1>
+        <p class="hero-desc" id="hero-desc">Stream movies, series, and Netflix Originals on your 43-inch 1080p display.</p>
+        <div class="hero-meta">
+          <span class="hero-badge is-primary" id="hero-action-badge">Press OK to Open</span>
+          <span class="hero-badge" id="hero-cat-badge">Cinema</span>
+          <span class="hero-badge is-status is-hidden" id="hero-status-badge">Pinned</span>
+        </div>
+      </section>
+
+      <!-- TV Sources & Inputs Row -->
+      <section class="shelf-section" id="sources-section" aria-label="TV Sources and Inputs">
+        <div class="section-header">
+          <h2 class="section-title">TV Sources &amp; Inputs</h2>
+          <span class="section-count" id="sources-count">6 inputs</span>
+        </div>
+        <div class="sources-grid" id="sources-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+
+      <!-- Apps or IPTV Channels Grid -->
+      <section class="shelf-section apps-shelf" id="apps-section" aria-label="Applications and Streams">
+        <div class="section-header">
+          <h2 class="section-title" id="apps-section-title">Your Apps</h2>
+          <span class="section-count" id="apps-count">15 apps</span>
+        </div>
+        <div class="iptv-catalog-bar is-hidden" id="iptv-catalog-bar" role="tablist" aria-label="IPTV Catalogs">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="apps-grid" id="apps-grid">
+          <!-- Populated dynamically -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hardware Source Active Overlay (HDMI / AV / Live TV) -->
+  <section id="source-overlay" class="source-overlay is-hidden" aria-live="polite">
+    <div class="source-preview-card is-hidden" id="source-preview-card">
+      <div class="source-preview-kicker">TV INPUT SIGNAL</div>
+      <div class="source-preview-title" id="source-preview-title">HDMI 1</div>
+      <div class="source-preview-desc" id="source-preview-desc">Showing live hardware input via Tizen TVWindow API on UA43N5300.</div>
+      <button type="button" class="source-return-btn focusable" id="source-return-btn">Return to Launcher (Back)</button>
+    </div>
+  </section>
+
+  <!-- Full-Screen Live IPTV Player Overlay -->
+  <section id="iptv-player-overlay" class="iptv-player-overlay is-hidden" aria-live="polite">
+    <object id="av-player" type="application/avplayer" class="av-player is-hidden"></object>
+    <video id="html5-player" class="html5-player is-hidden" playsinline autoplay></video>
+
+    <div class="iptv-osd" id="iptv-osd">
+      <div class="iptv-osd-left">
+        <span class="iptv-live-pill">LIVE</span>
+        <div>
+          <div class="iptv-osd-title" id="iptv-osd-title">DW News Live</div>
+          <div class="iptv-osd-status" id="iptv-osd-status">Connecting stream...</div>
+        </div>
+      </div>
+      <div class="iptv-osd-right">
+        <button type="button" class="iptv-stop-btn focusable" id="iptv-stop-btn">Back to Channels</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick IPTV Channel List Drawer (CH LIST Button) -->
+  <aside id="iptv-chlist-overlay" class="chlist-overlay is-hidden" role="dialog" aria-modal="true" aria-label="IPTV Channel List">
+    <div class="chlist-drawer" id="iptv-chlist-drawer">
+      <div class="chlist-header">
+        <div>
+          <div class="chlist-kicker">LIVE IPTV</div>
+          <h2 class="chlist-title">Channel List</h2>
+        </div>
+        <span class="chlist-count" id="iptv-chlist-count">0 channels</span>
+      </div>
+      <div class="chlist-hints">
+        <span class="chlist-hint-pill">&#9650;&#9660; Browse</span>
+        <span class="chlist-hint-pill">&#9664;&#9654; Category</span>
+        <span class="chlist-hint-pill">B &#9733; Fav</span>
+        <span class="chlist-hint-pill">D Search</span>
+        <span class="chlist-hint-pill">0-9 Tune</span>
+      </div>
+      <div class="chlist-cats" id="iptv-chlist-cats" role="tablist" aria-label="Channel List Categories">
+        <!-- Populated dynamically -->
+      </div>
+      <div class="chlist-items" id="iptv-chlist-items" role="listbox" aria-label="IPTV Channels">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </aside>
+
+  <!-- Add IPTV Channel / M3U Playlist Modal -->
+  <div id="iptv-modal-overlay" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="iptv-modal-title">
+    <div class="iptv-dialog">
+      <h2 class="exit-title" id="iptv-modal-title">Add IPTV Stream Link</h2>
+      <p class="exit-desc" id="iptv-modal-desc">Enter a live stream URL (.m3u8, .mp4, .ts) to add it to your Live IPTV channels.</p>
+
+      <div class="form-field" id="iptv-name-wrap">
+        <label class="form-label" for="iptv-name-input">Channel Name</label>
+        <input type="text" id="iptv-name-input" class="form-input focusable" placeholder="e.g. News Live HD">
+      </div>
+
+      <div class="form-field">
+        <label class="form-label" for="iptv-url-input" id="iptv-url-label">Stream URL (.m3u8 / .mp4 / .ts)</label>
+        <input type="url" id="iptv-url-input" class="form-input focusable" placeholder="https://example.com/live/stream.m3u8">
+      </div>
+
+      <div class="form-field" id="iptv-cat-wrap">
+        <label class="form-label" for="iptv-cat-select">Catalog</label>
+        <select id="iptv-cat-select" class="form-input focusable">
+          <option value="movies">Movies</option>
+          <option value="natak">Natak</option>
+          <option value="cartoons">Cartoons</option>
+          <option value="sports">Sports</option>
+          <option value="news">News</option>
+          <option value="music">Music</option>
+          <option value="devotional">Devotional</option>
+          <option value="haryanvi">Haryanvi</option>
+          <option value="general">General</option>
+          <option value="custom" selected>Custom Links</option>
+        </select>
+      </div>
+
+      <div class="exit-actions">
+        <button type="button" class="exit-btn focusable" id="iptv-cancel-btn">Cancel</button>
+        <button type="button" class="exit-btn is-danger focusable" id="iptv-save-btn">Add &amp; Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Exit Confirmation Dialog -->
+  <div id="exit-overlay" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title">
+    <div class="exit-dialog">
+      <h2 class="exit-title" id="exit-title">Switch to Samsung Smart TV?</h2>
+      <p class="exit-desc">Close this launcher and return to Samsung's built-in Smart Hub screen.</p>
+      <div class="exit-actions">
+        <button type="button" class="exit-btn focusable" id="exit-cancel-btn">Stay Here</button>
+        <button type="button" class="exit-btn is-danger focusable" id="exit-confirm-btn">Open Smart Hub</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Channel Search Modal (Blue Button D / S) -->
+  <div id="iptv-search-overlay" class="modal-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="iptv-search-title">
+    <div class="search-dialog">
+      <div class="search-header">
+        <div>
+          <div class="chlist-kicker">BLUE BUTTON &middot; QUICK FIND</div>
+          <h2 class="exit-title search-title" id="iptv-search-title">Search IPTV Channels</h2>
+        </div>
+        <button type="button" class="exit-btn focusable" id="iptv-search-close-btn">Close</button>
+      </div>
+      <input type="text" id="iptv-search-input" class="form-input focusable" placeholder="Type channel name (e.g. Star Plus, Sony Max, Aaj Tak, Nick)...">
+      <div class="search-results" id="iptv-search-results" role="listbox" aria-label="Matching IPTV Channels"></div>
+    </div>
+  </div>
+
+  <!-- Numeric Direct Channel Tune OSD (0-9 Keys) -->
+  <div id="iptv-digit-osd" class="digit-osd is-hidden" aria-live="polite">
+    <div class="digit-osd-num" id="iptv-digit-num">CH 1</div>
+    <div class="digit-osd-name" id="iptv-digit-name">Select channel...</div>
+  </div>
+
+  <!-- Startup Attribution Splash Overlay -->
+  <div id="boot-splash" class="boot-splash" aria-label="Rootify Tv by Dhruv">
+    <div class="boot-splash-card">
+      <img src="icon.png" alt="Rootify Tv Logo" class="boot-splash-logo">
+      <div class="boot-splash-title">ROOTIFY TV</div>
+      <div class="boot-splash-credits">
+        <span class="boot-splash-author">Made by Dhruv &#10084;&#65039;</span>
+        <span class="boot-splash-dot">&middot;</span>
+        <span class="boot-splash-github">github.com/rootds-coder</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Status Toast -->
+  <div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+  <script src="js/apps.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

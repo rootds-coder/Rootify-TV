@@ -1,0 +1,30 @@
+name: CI Checks
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Validate JavaScript syntax
+        run: |
+          node -c js/apps.js
+          node -c js/main.js
+
+      - name: Run ES5, CSS, catalog & remote control suite
+        run: node tests/verify.js
+
+      - name: Validate config.xml well-formedness
+        run: python3 -c "import xml.etree.ElementTree as ET; ET.parse('config.xml'); print('config.xml valid XML')"

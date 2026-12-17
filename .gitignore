@@ -1,0 +1,26 @@
+# Tizen build & IDE outputs
+.buildResult/
+.build/
+.sign/
+.package/
+.settings/
+.tproject
+.project
+.sdk_delta.info
+.rds_delta
+.tizen-ui-builder-tool.xml
+*.wgt
+*.tpk
+
+# Local unrelated/personal files & scratch artifacts
+*.pdf
+*.log
+.playwright-mcp/
+tmp/
+temp/
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
